@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b8fe0">
+<title>Deriv-Nexus Analysis Tool</title>
+<style>
+:root{--bg:#eef3f9;--card:#fff;--line:#dde6f0;--blue:#1b8fe0;--blue2:#0f7bc9;--text:#1c2b3a;--muted:#8394a8;--green:#16a870;--red:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:440px;margin:auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px}
+header b{flex:1;font-size:15px}header b span{color:var(--blue)}
+button,select,input{font:inherit;color:var(--text)}
+button{cursor:pointer;border:0;border-radius:10px;font-weight:600}
+.ghost{background:none;color:var(--muted);font-size:12px;padding:6px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:12px}
+.tabs button{background:none;padding:10px;color:var(--muted)}
+.tabs button.on{background:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+select,input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff}
+.link{background:none;color:var(--blue);display:block;margin:10px auto 4px;font-size:12px}
+.cap{text-align:center;font-size:11px;letter-spacing:.14em;color:var(--muted);margin:14px 0 8px}
+.sig{text-align:center;min-height:92px}
+.sig .big{font-size:36px;font-weight:800;letter-spacing:.02em}.sig .big i{font-style:normal;font-size:20px;color:var(--blue);margin-left:8px;font-weight:600}
+.sig .sub{font-size:11px;color:var(--muted);margin-top:4px}
+.sig .hint{font-size:12px;color:var(--muted);padding:26px 0 8px}
+.prog{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)}
+.prog div{flex:1;height:4px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--blue)}
+.cta{width:100%;background:var(--blue);color:#fff;padding:13px;margin-top:10px}.cta:active{background:var(--blue2)}
+.cta:disabled{opacity:.5}
+.live{display:flex;justify-content:space-between;align-items:flex-end}
+.live small{display:block;color:var(--muted);font-size:11px}.live strong{font-size:20px;font-weight:600}
+.ld{width:44px;height:44px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+.st{font-size:11px;color:var(--muted);margin-top:10px}.st:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#b6c2d0;margin-right:6px}.st.on:before{background:var(--green)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.chips{display:flex;gap:4px}.chips button{background:none;color:var(--muted);padding:5px 9px;font-size:12px}.chips button.on{background:var(--blue);color:#fff}
+.t{font-weight:700;margin-top:14px}.ts{font-size:11px;color:var(--muted);margin:2px 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{border-radius:12px;padding:12px;text-align:center;background:#f2f6fb;color:var(--muted)}.box.hi{background:var(--blue);color:#fff}
+.box small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase}.box b{display:block;font-size:24px;margin:4px 0 2px;color:inherit}.box em{font-style:normal;font-size:11px}
+.trail{display:flex;gap:4px;flex-wrap:wrap}
+.d{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:12px;background:#eaf1f8;color:var(--text)}
+.d.last{background:var(--red);color:#fff}.d.prev{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px;align-items:end;height:118px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.bars small{font-size:9px;color:var(--muted)}
+.b{display:block;width:70%;background:#bfdcf5;border-radius:4px 4px 0 0}.b.g{background:#16a870}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:10px;color:var(--muted)}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.box{background:#fff;border:1px solid var(--line)}.box b{font-size:30px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.f2 label,.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.auto .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px;text-align:center}
+.auto .stats small{display:block;font-size:10px;color:var(--muted)}.auto .stats b{font-size:15px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.go{width:100%;padding:13px;margin-top:10px;background:var(--green);color:#fff}.go.stop{background:var(--red)}
+.log{font:11px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:10px;max-height:110px;overflow:auto;line-height:1.6}
+.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.menu{position:absolute;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002;min-width:150px;padding:6px;z-index:5;display:flex;flex-direction:column}
+.menu button{background:none;text-align:left;padding:10px;border-radius:8px;color:var(--text)}.menu button.on{background:#e3f1fc;color:var(--blue)}.menu #mOut{color:var(--red)}
+.opt{border:2px solid var(--line);background:#f2f6fb;border-radius:14px;padding:16px 8px;text-align:center;color:var(--muted)}
+.opt small{display:block;font-size:11px;letter-spacing:.08em}.opt b{display:block;font-size:26px;margin-top:4px;color:var(--text)}
+.opt.lead{background:#d9ecfb;border-color:#bcdcf5}.opt.pick{background:var(--blue);border-color:var(--blue);color:#fff}.opt.pick b{color:#fff}
+.pair{display:inline-block;margin:0 14px}.pair small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted)}.pair b{font-size:46px;line-height:1.1}.arr{font-size:24px;color:var(--muted)}
+.dg{background:#16a870!important;color:#fff!important}.db{background:#3b82f6!important;color:#fff!important}.dr{background:#ef4458!important;color:#fff!important}.da{background:#f0a52a!important;color:#fff!important}
+.cg{color:#16a870}.cb{color:#3b82f6}.cr{color:#ef4458}.ca{color:#f0a52a}
+.b.b{background:#3b82f6}.b.r{background:#ef4458}.b.a{background:#f0a52a}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header style="position:relative">
+  <div class="logo">DN</div>
+  <b>Deriv-Nexus <span>Analysis Tool</span></b>
+  <button class="ghost" id="out">Sign in</button>
+  <div class="menu hide" id="menu"><button data-t="demo">Demo</button><button data-t="real">Real</button><button id="mOut">Sign out</button></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-t="matches" class="on">Matches</button>
+  <button data-t="evenodd">Even / Odd</button>
+  <button data-t="overunder">Over / Under</button>
+  <button data-t="risefall">Rise / Fall</button>
+</nav>
+
+<section class="card">
+  <select id="market"><option>Inapakia masoko...</option></select>
+  <button class="link" id="best">◎ Best market</button>
+
+  <div class="cap" id="cap">MATCHES SIGNAL</div>
+  <div class="sig">
+    <div id="hint" class="hint"></div>
+    <div id="sigMain" class="hide">
+      <div class="big" id="bigTxt"></div>
+      <div class="sub" id="subTxt"></div>
+      <div class="prog"><div><i id="bar"></i></div><span id="exp"></span></div>
+    </div>
+    <div id="opts" class="hide">
+      <div class="two"><button class="opt" id="o0"></button><button class="opt" id="o1"></button></div>
+      <div class="ts" id="oCap" style="margin:10px 0 0"></div>
+    </div>
+  </div>
+  <button class="cta" id="ext"># Extract digit</button>
+
+  <div class="live" style="margin-top:18px">
+    <div><small>Live price</small><strong id="price">—</strong></div>
+    <div style="text-align:right"><small>Last digit</small><div class="ld" id="last">—</div></div>
+  </div>
+  <div class="st" id="conn">Inaunganisha...</div>
+</section>
+
+<section class="card" id="stats">
+  <div class="row"><span class="lbl" style="margin:0">TICKS ANALYSED</span>
+    <div class="chips" id="chips"><button>50</button><button class="on">100</button><button>200</button><button>500</button></div>
+  </div>
+  <div class="t">Digit Rankings</div>
+  <div class="two" id="two" style="margin-top:10px"></div>
+  <div class="ts" id="chk" style="margin:10px 0 0"></div>
+  <div id="mx">
+  <div class="bars" id="bars"></div>
+  <div class="legend"><span><i style="background:#16a870"></i>Most</span><span><i style="background:#3b82f6"></i>2nd most</span><span><i style="background:#ef4458"></i>Least</span><span><i style="background:#f0a52a"></i>2nd least</span></div></div>
+</section>
+
+<section class="card hide" id="acctPanel">
+  <div class="st" id="astat">Akaunti haijaunganishwa</div>
+  <label class="lbl" style="margin-top:12px">App ID</label>
+  <input id="app" type="text" placeholder="App ID">
+  <label class="lbl" style="margin-top:8px">API token</label>
+  <input id="tok" type="password" placeholder="API token" autocomplete="off">
+  <button class="cta" id="login">Connect account</button>
+</section>
+
+<section class="card auto">
+  <div class="t" style="margin-top:0">Auto Trade</div>
+  <div id="tradeBox">
+    <div class="f2" style="grid-template-columns:repeat(3,1fr)">
+      <div><label>Stake</label><input id="stake" type="number" min="0.35" step="0.01" value="1"></div>
+      <div><label>Take profit</label><input id="tp" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Stop loss</label><input id="sl" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <div class="stats">
+      <div><small>BALANCE</small><b id="bal">—</b></div>
+      <div><small>SESSION P/L</small><b id="pl">0.00</b></div>
+      <div><small>WIN / LOSS</small><b id="wl">0 / 0</b></div>
+    </div>
+    <button class="go" id="go">▶ Start auto trade</button>
+  </div>
+  <div class="log" id="log"></div>
+  
+</section>
+
+</main>
+
+<script>
+(()=>{
+const PUB='wss://api.derivws.com/trading/v1/options/ws/public'; // market data
+const API='https://api.derivws.com';
+const EXPIRE=15000;
+const NAMES={matches:'MATCHES',evenodd:'EVEN / ODD',overunder:'OVER / UNDER',risefall:'RISE / FALL'};
+const $=id=>document.getElementById(id);
+let ws,tws,symbols=[],selected='',ticks=[],pip=2,tab='matches',sample=100,sig=null,rt;
+let best=null,auth=false,cur='USD',auto=false,busy=false,busyT=0,cool=0,curId=null,pl=0,wins=0,losses=0;
+
+/* ---------- public data socket (analysis) ---------- */
+const send=x=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(x))};
+const digitOf=(q,p)=>{const n=Number(q);if(!Number.isFinite(n))return null;const s=n.toFixed(Math.max(0,Math.min(10,p))).replace(/\D/g,'');return s.length?Number(s.slice(-1)):null};
+const setConn=(s,on)=>{$('conn').textContent=s;$('conn').className='st'+(on?' on':'')};
+const decOf=v=>{v=Number(v);if(!(v>0))return 2;return v<1?Math.round(-Math.log10(v)):Math.round(v)};
+const fl=q=>{const t=String(q),k=t.indexOf('.');return k<0?0:t.length-k-1};   // decimals actually seen in a quote
+let seenDec=0,lastTick=0,lastSub=0,pingN=0;
+const curDec=()=>Math.min(10,Math.max(pip,seenDec));
+const pipOf=sym=>{const s=symbols.find(x=>x.underlying_symbol===sym);return Number(s&&s.pip_size!=null?s.pip_size:2)};
+
+function connect(){
+  try{ws=new WebSocket(PUB)}catch(e){setConn('Imeshindikana kuunganisha');return}
+  ws.onopen=()=>{setConn('Connected',true);send({active_symbols:'brief',req_id:1})};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
+    if(m.error){setConn('API: '+m.error.message);return}
+    if(m.msg_type==='active_symbols'&&Array.isArray(m.active_symbols)){
+      symbols=m.active_symbols.filter(s=>s.market==='synthetic_index'&&(!s.subgroup||s.subgroup==='synthetics')).map(s=>({underlying_symbol:s.underlying_symbol||s.symbol,underlying_symbol_name:s.underlying_symbol_name||s.display_name,pip_size:decOf(s.pip_size!=null?s.pip_size:s.pip)})).sort((a,b)=>(a.underlying_symbol_name||'').localeCompare(b.underlying_symbol_name||''));
+      renderMarkets();
+      if(!selected&&symbols.length){selected=symbols[0].underlying_symbol;$('market').value=selected}
+      if(selected)subscribe();
+    }
+    if(m.msg_type==='history'&&m.history&&m.history.prices){
+      const pb=m.echo_req&&m.echo_req.passthrough;
+      if(pb&&pb.best){bestReply(pb.best,m.history.prices);return}
+      seenDec=Math.max(seenDec,...m.history.prices.map(fl));ticks=m.history.prices.map(p=>({price:Number(p),digit:digitOf(p,curDec())})).filter(x=>x.digit!==null).slice(-MAXT);render();
+    }
+    if(m.msg_type==='tick'&&m.tick&&(m.tick.symbol||m.tick.underlying_symbol)===selected){
+      lastTick=Date.now();seenDec=Math.max(seenDec,fl(m.tick.quote));
+      const d=digitOf(m.tick.quote,curDec());
+      if(d!==null){ticks.push({price:Number(m.tick.quote),digit:d});if(ticks.length>MAXT)ticks.shift();seq++;
+        $('price').textContent=Number(m.tick.quote).toFixed(curDec());$('last').textContent=d;render();autoStep()}
+    }
+  };
+  ws.onerror=()=>setConn('Hitilafu ya connection');
+  ws.onclose=()=>{setConn('Connection imekatika');clearTimeout(rt);rt=setTimeout(connect,5000)};
+}
+function subscribe(){
+  if(!selected)return;pip=pipOf(selected);seenDec=0;lastTick=lastSub=Date.now();ticks=[];sig=null;
+  $('price').textContent='—';$('last').textContent='—';render();
+  send({forget_all:'ticks'});
+  send({ticks_history:selected,count:MAXT,end:'latest',style:'ticks',req_id:2});
+  send({ticks:selected,subscribe:1,req_id:3});
+}
+function renderMarkets(){
+  const sel=$('market');sel.innerHTML='';
+  symbols.forEach(s=>{const o=document.createElement('option');o.value=s.underlying_symbol;o.textContent=s.underlying_symbol_name||s.underlying_symbol;sel.appendChild(o)});
+  if(selected)sel.value=selected;
+}
+
+/* ---------- analysis (frequency of recent ticks) ---------- */
+const MAXT=1000;
+let seq=0,handled=0;
+const side={evenodd:null,overunder:null,risefall:null}; // chosen side per tab (null = follow the leading side)
+const N=()=>tab==='matches'?sample:1000;
+const LAG=60;   // live direction = how each digit's share last moved over the recent ticks
+function compute(t,arr){
+  const a=arr.slice(-(t==='matches'?sample:1000)),n=a.length;if(!n)return null;
+  if(t==='matches'){
+    const share=x=>{const f=Array(10).fill(0);x.forEach(y=>f[y.digit]++);return f.map(v=>v/x.length*100)};
+    const p=share(a),ready=arr.length>=sample+LAG,dir=Array(10).fill(0);
+    // live: a digit's share goes UP when it appears and DOWN when one of its ticks leaves the window; keep its latest move
+    if(ready)for(let i=arr.length-LAG;i<arr.length;i++){const x=arr[i].digit,y=arr[i-sample].digit;if(x!==y){dir[x]=1;dir[y]=-1}}
+    const desc=[...p.keys()].sort((x,y)=>p[y]-p[x]||x-y),asc=[...p.keys()].sort((x,y)=>p[x]-p[y]||x-y);
+    const hi=desc[0],sec=desc[1],thr=desc[2],lo=asc[0],lo2=asc[1];
+    const up=d=>!ready||dir[d]===0?null:dir[d]===1;           // true = rising, false = falling, null = no move yet
+    const okPct=p[hi]>=12;                                    // entry: top 3 = highest shares in the live window, the first must be 12%+
+    const entry=n>=sample&&okPct;
+    const reason=n<sample?'Collecting ticks':!okPct?'Most appearing below 12%':'';
+    return{n,hi,sec,thr,lo,lo2,p,entry,reason,up2:up(sec),up3:up(thr),c:{type:'DIGITMATCH',barrier:sec},score:(entry?100:0)+p[hi],
+      a:[['Most appearing',hi,p[hi],'cg'],['2nd most appearing',sec,p[sec],'cb'],['Least appearing',lo,p[lo],'cr'],['2nd least appearing',lo2,p[lo2],'ca']]}
+  }
+  const O=(l0,p0,c0,l1,p1,c1)=>({n,opts:[{label:l0,pct:p0,c:c0},{label:l1,pct:p1,c:c1}],lead:p0>=p1?0:1,score:Math.abs(p0-50)});
+  if(t==='evenodd'){const e=a.filter(x=>x.digit%2===0).length/n*100;return O('EVEN',e,{type:'DIGITEVEN'},'ODD',100-e,{type:'DIGITODD'})}
+  if(t==='overunder'){const ov=a.filter(x=>x.digit>4).length/n*100;return O('OVER 4',ov,{type:'DIGITOVER',barrier:4},'UNDER 5',100-ov,{type:'DIGITUNDER',barrier:5})}
+  let up=0,dn=0;for(let i=1;i<n;i++){if(a[i].price>a[i-1].price)up++;else if(a[i].price<a[i-1].price)dn++}
+  const tot=up+dn;if(!tot)return null;const u=up/tot*100;
+  return O('RISE',u,{type:'CALL'},'FALL',100-u,{type:'PUT'})
+}
+const slice=()=>ticks.slice(-N());
+const useSide=r=>side[tab]!=null?side[tab]:r.lead;
+
+/* ---------- rendering ---------- */
+function render(){
+  const m=tab==='matches',r=compute(tab,ticks);
+  $('stats').classList.toggle('hide',!m);$('ext').classList.toggle('hide',!m);
+  if(m)renderDigits(r);else renderOpts(r);
+  updateSig();
+}
+function renderDigits(r){
+  const two=$('two'),bars=$('bars');
+  if(!r){two.innerHTML='';bars.innerHTML='';$('chk').innerHTML='';return}
+  two.innerHTML=r.a.map(x=>'<div class="box"><small>'+x[0]+'</small><b class="'+x[3]+'">'+x[1]+'</b><em>'+x[2].toFixed(2)+'%</em></div>').join('');
+  const ar=u=>u===null?' <span style="color:#8394a8">–</span>':u?' <b style="color:#16a870">▲</b>':' <b style="color:#ef4458">▼</b>';
+  $('chk').innerHTML='Top 3: '+r.hi+' '+r.p[r.hi].toFixed(1)+'% · '+r.sec+' '+r.p[r.sec].toFixed(1)+'%'+ar(r.up2)+' · '+r.thr+' '+r.p[r.thr].toFixed(1)+'%'+ar(r.up3);
+  const rk=i=>i===r.hi?'g':i===r.sec?'b':i===r.lo?'r':i===r.lo2?'a':'';
+  bars.innerHTML=r.p.map((v,i)=>'<div><i class="b '+rk(i)+'" style="height:'+Math.max(3,Math.min(66,v*3.6))+'px"></i><span class="d '+(rk(i)?'d'+rk(i):'')+'">'+i+'</span><small>'+v.toFixed(0)+'%</small></div>').join('');
+}
+function renderOpts(r){
+  [0,1].forEach(i=>{const b=$('o'+i);
+    if(!r){b.innerHTML='<small>—</small><b>—</b>';b.className='opt';return}
+    const o=r.opts[i];b.innerHTML='<small>'+o.label+'</small><b>'+o.pct.toFixed(1)+'%</b>';
+    b.className='opt'+(i===r.lead?' lead':'')+(side[tab]===i?' pick':'')});
+  $('oCap').textContent=r?'Trade: '+r.opts[useSide(r)].label+(side[tab]!=null?' (chosen)':' (leading)')+' · '+r.n+' / 1000 ticks':'Inakusanya ticks...';
+}
+function updateSig(){
+  const now=Date.now(),m=tab==='matches',h=$('hint'),box=$('sigMain');
+  $('cap').textContent=m?'MATCHES SIGNAL':NAMES[tab];
+  $('opts').classList.toggle('hide',m);
+  if(!m){h.classList.add('hide');box.classList.add('hide');return}
+  let r=null,live=false;
+  if(auto){r=compute(tab,ticks);live=!!r}
+  else if(sig&&sig.tab===tab&&now<sig.exp)r=sig.res;
+  if(!r){
+    h.classList.remove('hide');box.classList.add('hide');
+    if(!h.dataset.keep)h.textContent=(sig&&sig.tab===tab&&now>=sig.exp)?'Prediction expired. Extract a new one.':'Press Extract digit to get a Matches signal.';
+    return}
+  h.classList.add('hide');box.classList.remove('hide');
+  $('bigTxt').innerHTML=r.entry?'DIGIT '+r.sec+' <i>'+r.p[r.sec].toFixed(1)+'%</i>':'<span style="color:var(--muted);font-size:28px">NO ENTRY</span>';
+  $('subTxt').textContent=r.entry?'Entry ready':r.reason;
+  $('bar').parentNode.parentNode.style.visibility=r.entry?'visible':'hidden';
+  if(live){$('bar').style.width='100%';$('exp').textContent='live'}
+  else{const left=sig.exp-now;$('bar').style.width=(left/EXPIRE*100)+'%';$('exp').textContent='expires in '+Math.ceil(left/1000)+'s'}
+}
+function extract(){
+  if(tab!=='matches')return false;
+  const a=slice(),h=$('hint');
+  if(a.length<N()){h.dataset.keep='1';h.textContent='Inakusanya ticks... '+a.length+' / '+N();sig=null;setTimeout(()=>{delete h.dataset.keep},1500);return false}
+  const r=compute(tab,ticks);if(!r)return false;
+  sig={res:r,market:selected,tab,exp:Date.now()+EXPIRE,used:false};updateSig();return true;
+}
+
+/* ---------- best market scan ---------- */
+function findBest(){
+  if(best||!symbols.length)return;
+  best={left:symbols.length,top:null};$('best').textContent='Scanning...';
+  symbols.forEach(s=>send({ticks_history:s.underlying_symbol,count:tab==='matches'?N()+LAG:N(),end:'latest',style:'ticks',passthrough:{best:s.underlying_symbol}}));
+  setTimeout(()=>{if(best)finishBest()},8000);
+}
+function bestReply(sym,prices){
+  if(!best)return;const p=Math.max(pipOf(sym),...prices.map(fl));
+  const a=prices.map(x=>({price:Number(x),digit:digitOf(x,p)})).filter(x=>x.digit!==null);
+  const r=compute(tab,a);if(r&&(!best.top||r.score>best.top.r.score))best.top={sym,r};
+  if(--best.left<=0)finishBest();
+}
+function finishBest(){
+  const t=best&&best.top;best=null;$('best').textContent='◎ Best market';
+  if(t){selected=t.sym;$('market').value=selected;subscribe()}
+}
+
+/* ---------- account (token + App ID) + trading socket ---------- */
+let token='',type='demo',accts=[],acct=null,tw,twK,rid=1,pend={},trt=0,done={};
+const hdr=()=>({Authorization:'Bearer '+token,'Deriv-App-ID':$('app').value.trim()});
+const errTxt=j=>(j&&((j.errors&&j.errors[0]&&(j.errors[0].message||j.errors[0].code))||(j.error&&(j.error.message||j.error))||j.message))||'';
+function log(s){const l=$('log');const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+'  '+s;l.prepend(d);while(l.children.length>30)l.lastChild.remove()}
+function aStat(t,on){$('astat').textContent=t;$('astat').className='st'+(on?' on':'')}
+function setAuth(on){auth=on;$('out').textContent=on?(type==='demo'?'● Demo ▾':'● Real ▾'):'Sign in';if(on){$('acctPanel').classList.add('hide')}}
+function showBal(b){$('bal').textContent=b==null?'—':Number(b).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+cur}
+function save(){try{localStorage.setItem('da_appid',$('app').value.trim());localStorage.setItem('da_tok',token);localStorage.setItem('da_type',type)}catch(e){}}
+async function login(){
+  aStat('Inaunganisha na Deriv...',false);
+  try{
+    const r=await fetch(API+'/trading/v1/options/accounts',{headers:hdr()});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){aStat('Deriv imekataa token au App ID ('+r.status+'): '+errTxt(j),false);return}
+    accts=Array.isArray(j.data)?j.data:((j.data&&j.data.accounts)||[]);
+    pickAcct();
+  }catch(e){aStat('Kivinjari kimeshindwa kufikia Deriv: '+e.message,false)}
+}
+function segUi(){$('menu').querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===type))}
+function pickAcct(){
+  segUi();setAuth(false);
+  acct=accts.find(x=>String(x.account_type||'').toLowerCase()===type);
+  if(!acct){showBal(null);aStat('Hakuna akaunti ya '+type.toUpperCase()+' kwenye profile hii',false);$('acctPanel').classList.remove('hide');return}
+  cur=acct.currency||'USD';showBal(acct.balance);tconnect();
+}
+async function tconnect(){
+  const id=acct.account_id||acct.id||acct.loginid;
+  try{
+    const o=await fetch(API+'/trading/v1/options/accounts/'+id+'/otp',{method:'POST',headers:hdr()});
+    const j=await o.json().catch(()=>({}));
+    if(!o.ok||!j.data||!j.data.url){aStat('Imeshindwa kuanza session ya trading ('+o.status+')',false);return}
+    await new Promise((res,rej)=>{if(tw){tw.onclose=null;tw.close()}tw=new WebSocket(j.data.url);tw.onopen=res;tw.onerror=rej;setTimeout(rej,10000)});
+    const me=tw;tw.onmessage=twMsg;
+    tw.onclose=cl=>{if(tw!==me)return;setAuth(false);busy=false;aStat('Trading connection imekatika ('+cl.code+'), inaunganisha tena...',false);if(token&&acct&&trt<8){trt++;setTimeout(()=>{if(!auth&&token)tconnect()},2000)}};
+    clearInterval(twK);twK=setInterval(()=>{try{if(tw&&tw.readyState===1)tw.send(JSON.stringify({ping:1}))}catch(e){}},20000);
+    trt=0;setAuth(true);aStat(id+' · '+type.toUpperCase(),true);log('Connected '+id);
+  }catch(e){aStat('Imeshindwa kuanza session ya trading: '+((e&&e.message)||'')+', inajaribu tena...',false);if(token&&acct&&trt<8){trt++;setTimeout(()=>{if(!auth&&token)tconnect()},4000)}}
+}
+function treq(m){return new Promise(res=>{
+  m.req_id=rid++;pend[m.req_id]=res;
+  try{tw.send(JSON.stringify(m))}catch(e){delete pend[m.req_id];res({error:{message:'Connection lost'}});return}
+  setTimeout(()=>{if(pend[m.req_id]){delete pend[m.req_id];res({error:{message:'Timeout'}})}},15000)})}
+function twMsg(e){
+  let m;try{m=JSON.parse(e.data)}catch{return}
+  if(m.req_id&&pend[m.req_id]){const f=pend[m.req_id];delete pend[m.req_id];f(m)}
+  else if(m.msg_type==='proposal_open_contract')onContract(m.proposal_open_contract);
+}
+function logout(){
+  token='';setAuth(false);setAuto(false);$('tok').value='';
+  try{localStorage.removeItem('da_tok')}catch(e){}
+  if(tw){tw.onclose=null;tw.close();tw=null}
+  clearInterval(twK);accts=[];acct=null;
+  aStat('Akaunti haijaunganishwa',false);showBal(null);log('Signed out')
+}
+function onContract(c){
+  if(!c||!c.is_sold||c.contract_id!==curId||done[c.contract_id])return;
+  done[c.contract_id]=1;curId=null;
+  const p=+c.profit;pl+=p;p>0?wins++:losses++;
+  log((p>0?'WIN +':'LOSS ')+p.toFixed(2));updateStats();busy=false;cool=Date.now()+1500;checkLimits();
+  treq({balance:1}).then(r=>{if(r.balance)showBal(r.balance.balance)});
+}
+function updateStats(){
+  const e=$('pl');e.textContent=(pl>=0?'+':'')+pl.toFixed(2);e.className=pl>0?'pos':pl<0?'neg':'';$('wl').textContent=wins+' / '+losses}
+function checkLimits(){
+  const tp=Number($('tp').value),sl=Number($('sl').value);
+  if(tp>0&&pl>=tp){setAuto(false);log('Take profit imefikiwa. Auto trade imesimama.')}
+  if(sl>0&&pl<=-sl){setAuto(false);log('Stop loss imefikiwa. Auto trade imesimama.')}
+}
+function setAuto(on){auto=on;const g=$('go');g.textContent=on?'■ Stop auto trade':'▶ Start auto trade';g.classList.toggle('stop',on)}
+async function buy(){
+  const stake=Number($('stake').value);
+  if(!(stake>=0.35)){log('Stake si sahihi (min 0.35)');setAuto(false);return}
+  if(!sig||sig.used||Date.now()>=sig.exp||!tw)return;
+  sig.used=true;busy=true;busyT=Date.now();
+  const c=sig.res.c,mk=sig.market;
+  try{
+    const q={proposal:1,amount:+stake.toFixed(2),basis:'stake',contract_type:c.type,currency:cur,duration:1,duration_unit:'t',underlying_symbol:mk};
+    if(c.barrier!==undefined)q.barrier=String(c.barrier);
+    const p=await treq(q);
+    if(p.error||!p.proposal){busy=false;setAuto(false);log('Proposal error: '+((p.error&&p.error.message)||'imeshindwa')+' (auto imezimwa)');return}
+    const b=await treq({buy:p.proposal.id,price:+p.proposal.ask_price});
+    if(b.error||!b.buy){busy=false;setAuto(false);log('Buy error: '+((b.error&&b.error.message)||'imeshindwa')+' (auto imezimwa)');return}
+    const myc=curId=b.buy.contract_id;
+    if(b.buy.balance_after!=null)showBal(b.buy.balance_after);
+    log('Bought '+c.type.replace('DIGIT','')+(c.barrier!==undefined?' '+c.barrier:'')+' @ '+(+p.proposal.ask_price).toFixed(2));
+    try{tw.send(JSON.stringify({proposal_open_contract:1,contract_id:myc,subscribe:1}))}catch(e){}
+    for(let i=0;i<30&&curId===myc;i++){
+      await new Promise(r=>setTimeout(r,i<3?1500:3000));
+      if(curId!==myc)return;
+      const r=await treq({proposal_open_contract:1,contract_id:myc});
+      if(r.proposal_open_contract&&r.proposal_open_contract.is_sold){onContract(r.proposal_open_contract);return}
+    }
+    if(curId===myc){curId=null;busy=false;log('Matokeo ya trade hayakuja, inaendelea')}
+  }catch(e){busy=false;curId=null;log('Hitilafu ndani ya trade: '+((e&&e.message)||e))}
+}
+
+/* ---------- loop + events ---------- */
+setInterval(()=>{
+  if(!ws||ws.readyState!==1||!selected)return;
+  const now=Date.now();
+  if(++pingN%4===0)send({ping:1});
+  if(now-lastTick>10000&&now-lastSub>10000){
+    lastSub=now;send({forget_all:'ticks'});send({ticks:selected,subscribe:1,req_id:3});
+    if(now-lastTick>40000){try{ws.close()}catch(e){}}
+  }
+},5000);
+function autoStep(){   // runs once per fresh tick
+  if(seq===handled)return;handled=seq;
+  const now=Date.now();
+  if(!(auto&&auth&&!busy&&now>cool))return;
+  const a=slice();if(a.length<N())return;
+  const r=compute(tab,ticks);if(!r)return;
+  let c;
+  if(tab==='matches'){if(!r.entry||a[a.length-1].digit!==r.hi)return;c=r.c}   // latest digit touched the most appearing digit -> Match on the 2nd most
+  else c=r.opts[useSide(r)].c;
+  sig={res:Object.assign({},r,{c}),market:selected,tab,exp:now+EXPIRE,used:false};
+  buy();
+}
+setInterval(()=>{
+  updateSig();
+  const now=Date.now();
+  if(busy&&now-busyT>30000){busy=false;log('Hakuna jibu la contract, inaendelea')}
+},250);
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  tab=b.dataset.t;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));sig=null;render();updateSig()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  sample=Number(b.textContent);[...$('chips').children].forEach(x=>x.classList.toggle('on',x===b));sig=null;render();updateSig()});
+$('market').addEventListener('change',e=>{selected=e.target.value;subscribe()});
+$('best').addEventListener('click',findBest);
+$('ext').addEventListener('click',extract);
+$('out').addEventListener('click',e=>{e.stopPropagation();
+  if(auth){$('menu').classList.toggle('hide');$('acctPanel').classList.add('hide')}
+  else{$('acctPanel').classList.toggle('hide');$('menu').classList.add('hide')}});
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.add('hide')});
+$('login').addEventListener('click',()=>{token=$('tok').value.trim();if(!token||!$('app').value.trim()){aStat('Token na App ID vyote vinahitajika.',false);return}save();login()});
+$('menu').querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{$('menu').classList.add('hide');if(b.dataset.t===type&&auth)return;setAuto(false);type=b.dataset.t;save();pickAcct()}));
+$('mOut').addEventListener('click',()=>{$('menu').classList.add('hide');logout()});
+['o0','o1'].forEach((id,i)=>$(id).addEventListener('click',()=>{side[tab]=side[tab]===i?null:i;render()}));
+try{const a=localStorage.getItem('da_appid'),t=localStorage.getItem('da_tok'),ty=localStorage.getItem('da_type');
+  if(a)$('app').value=a;if(t){token=t;$('tok').value=t}if(ty)type=ty}catch(e){}
+$('go').addEventListener('click',()=>{
+  if(auto){setAuto(false);log('Auto trade imesimamishwa');return}
+  if(!auth){log('Sign in kwanza (kulia juu)');return}
+  pl=0;wins=0;losses=0;updateStats();setAuto(true);log('Auto trade imeanza · '+NAMES[tab]+' · '+selected)});
+
+render();updateSig();connect();
+if(token&&$('app').value.trim())login();
+})();
+</script>
+</body>
+</html>
